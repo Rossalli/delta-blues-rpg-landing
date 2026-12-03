@@ -1,0 +1,15 @@
+---
+import { ITCH_URL } from '../config/site';
+import { urlDaLoja } from '../lib/loja';
+interface Props { rotulo: string; aviso: string; id: string }
+const { rotulo, aviso, id } = Astro.props;
+const url = urlDaLoja(ITCH_URL);
+---
+{url ? (
+  <a class="cta" href={url} rel="noopener">{rotulo}</a>
+) : (
+  <span class="cta-espera">
+    <button class="cta" type="button" disabled aria-describedby={id}>{rotulo}</button>
+    <span class="cta-aviso" id={id}>{aviso}</span>
+  </span>
+)}

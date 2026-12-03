@@ -1,0 +1,182 @@
+---
+import css from '../styles/global.css?raw';
+import { site, ITCH_URL, porIdioma, type Idioma } from '../config/site';
+import { urlDaLoja } from '../lib/loja';
+import * as pt from '../content/textos';
+import * as en from '../content/textos.en';
+import Cta from './Cta.astro';
+import Foto from './Foto.astro';
+import Icone from './Icone.astro';
+import Dado from './Dado.astro';
+
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+const t = idioma === 'en' ? en : pt;
+const s = porIdioma[idioma];
+// A página em inglês fica em en/; os caminhos continuam relativos.
+const raiz = idioma === 'en' ? '../' : '';
+const loja = urlDaLoja(ITCH_URL);
+if (!loja && ITCH_URL !== '{{ITCH_URL}}') console.warn(`[loja] URL recusada (não é página de projeto no itch.io): ${ITCH_URL}`);
+const base = site.url ? site.url.replace(/\/*$/, '/') : '';
+const pagina = base ? `${base}${idioma === 'en' ? 'en/' : ''}` : '';
+const og = `${base || raiz}${s.imagemSocial}`;
+const links = [
+  [t.ui.creditos, site.links.creditos], [t.ui.contato, site.links.contato], [t.ui.privacidade, site.links.privacidade],
+].filter(([, href]) => href);
+const fontes = [
+  ['Cormorant Garamond', 'cormorant-garamond', 500, 'italic'], ['Cormorant Garamond', 'cormorant-garamond', 600, 'normal'],
+  ['Cormorant Garamond', 'cormorant-garamond', 700, 'normal'], ['Source Sans 3', 'source-sans-3', 400, 'normal'],
+  ['Source Sans 3', 'source-sans-3', 600, 'normal'], ['Source Sans 3', 'source-sans-3', 700, 'normal'],
+].map(([fam, arq, peso, estilo]) =>
+  `@font-face{font-family:'${fam}';font-style:${estilo};font-weight:${peso};font-display:swap;src:url('${raiz}fonts/${arq}-latin-${peso}-${estilo}.woff2') format('woff2')}`
+).join('');
+const retrato = '(max-width: 899px), (orientation: portrait) and (max-width: 1099px)';
+---
+<!doctype html>
+<html lang={s.lang}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{s.titulo}</title>
+  <meta name="description" content={s.descricao} />
+  <meta name="theme-color" content="#181716" />
+  {base && <link rel="canonical" href={pagina} />}
+  {base && <link rel="alternate" hreflang="pt-BR" href={base} />}
+  {base && <link rel="alternate" hreflang="en" href={`${base}en/`} />}
+  {base && <link rel="alternate" hreflang="x-default" href={base} />}
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content={s.locale} />
+  <meta property="og:site_name" content={site.nome} />
+  <meta property="og:title" content={s.titulo} />
+  <meta property="og:description" content={s.descricao} />
+  {base && <meta property="og:url" content={pagina} />}
+  <meta property="og:image" content={og} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={s.imagemSocialAlt} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href={`${raiz}favicon.svg`} type="image/svg+xml" />
+  <link rel="icon" href={`${raiz}favicon-32.png`} sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href={`${raiz}apple-touch-icon.png`} />
+  <link rel="preload" href={`${raiz}fonts/cormorant-garamond-latin-700-normal.woff2`} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={fontes + css}></style>
+</head>
+<body>
+  <a class="pular" href="#conteudo">{t.ui.pular}</a>
+  <header class="topo">
+    <div class="miolo">
+      <a class="marca" href="#conteudo">{site.nome}</a>
+      <nav aria-label={t.ui.secoes}>
+        <ul>
+          {t.nav.map((n) => <li><a href={n.href}>{n.rotulo}</a></li>)}
+          <li class="idioma"><a href={s.outro.href} hreflang={s.outro.lang} lang={s.outro.lang}>{s.outro.rotulo}</a></li>
+        </ul>
+      </nav>
+      {loja && <a class="cta" href={loja} rel="noopener">{t.hero.ctaPrimario}</a>}
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <section class="hero" aria-labelledby="titulo">
+      <Foto raiz={raiz} class="hero-arte" nome="encruzilhada" larguras={[1280, 1920, 2400]} w={2400} h={1350} alt={t.hero.alt} prioridade
+        mobile={{ nome: 'encruzilhada-mobile', larguras: [540, 780, 1080], media: retrato, w: 1080, h: 1180 }} />
+      <div class="hero-texto miolo">
+        <div class="hero-col">
+          <h1 id="titulo">
+            <span class="wordmark"><span>Delta </span><span>Blues</span></span>
+            <span class="indicacao">{t.hero.indicacao}</span>
+            <span class="chamada">{t.hero.chamada}</span>
+          </h1>
+          <p class="hero-sub">{t.hero.texto}</p>
+          <div class="acoes">
+            <Cta rotulo={t.hero.ctaPrimario} aviso={t.rodape.semLoja} id="aviso-hero" />
+            <a class="secundario" href="#o-delta">{t.hero.ctaSecundario}</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lembra claro" id="o-delta" aria-labelledby="h-delta">
+      <div class="miolo">
+        <div>
+          <h2 id="h-delta">{t.lembra.titulo}</h2>
+          <p>{t.lembra.texto}</p>
+        </div>
+        <Foto raiz={raiz} class="moldura" nome="juke-joint" larguras={[640, 960, 1600]} w={1600} h={1200} alt={t.lembra.alt} sizes="(min-width: 960px) 640px, 90vw" />
+      </div>
+    </section>
+
+    <section class="sistema" id="sistema" aria-labelledby="h-sistema">
+      <div class="miolo">
+        <h2 id="h-sistema">{t.sistema.titulo}</h2>
+        <ul class="pilares">
+          {t.sistema.itens.map((i) => (
+            <li class="pilar"><Icone nome={i.icone} /><div><h3>{i.nome}</h3><p>{i.texto}</p></div></li>
+          ))}
+        </ul>
+        <div class="exemplo">
+          <div><h3>{t.sistema.exemplo.titulo}</h3><p>{t.sistema.exemplo.texto}</p></div>
+          <div class="rolagem" role="img" aria-label={t.sistema.exemplo.alt}>
+            <Dado face={4} /><Dado face={5} /><Dado face={5} />
+            <svg class="seta" viewBox="0 0 24 36" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 2v30M4 24l8 9 8-9" /></svg>
+            <Dado face={5} class="ajustado" />
+            <span class="resultado">{t.sistema.exemplo.resultado}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="arquetipos claro" id="arquetipos" aria-labelledby="h-arq">
+      <div class="miolo">
+        <h2 id="h-arq">{t.arquetipos.titulo}</h2>
+        <p class="frase">{t.arquetipos.frase}</p>
+        <ul class="elenco">
+          {t.arquetipos.lista.map((a) => (<li><Icone nome={a.icone} /><h3>{a.nome}</h3><p>{a.texto}</p></li>))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="juke" id="juke-joint" aria-labelledby="h-juke">
+      <div class="teto" aria-hidden="true"></div>
+      <div class="miolo">
+        <h2 id="h-juke">{t.juke.titulo}</h2>
+        <p class="juke-frase">{t.juke.frase}</p>
+        <p class="juke-texto">{t.juke.texto}</p>
+        <ul class="atributos">
+          {t.juke.atributos.map((a) => (
+            <li><h3>{a.nome}</h3><div class="marcas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><p>{a.texto}</p></li>
+          ))}
+        </ul>
+        <p class="escala">{t.juke.escala}</p>
+      </div>
+    </section>
+
+    <section class="final" aria-labelledby="h-final">
+      <div class="final-texto miolo">
+        <div class="final-col">
+          <h2 id="h-final">{t.final.titulo}</h2>
+          <div class="acoes"><Cta rotulo={s.textoCtaFinal} aviso={t.rodape.semLoja} id="aviso-final" /></div>
+        </div>
+      </div>
+      <Foto raiz={raiz} class="final-arte" nome="ressonadora" larguras={[1280, 2000]} w={2000} h={1200} alt={t.final.alt}
+        mobile={{ nome: 'ressonadora-mobile', larguras: [640, 1000], media: '(max-width: 959px)', w: 1000, h: 1200 }} />
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="miolo">
+      <div>
+        <p class="rodape-nome">{site.nome}</p>
+        <p>{s.subtitulo}</p>
+        <p>{s.edicao} · {s.estagio}</p>
+        {links.length > 0 && <ul>{links.map(([r, h]) => <li><a href={h}>{r}</a></li>)}</ul>}
+      </div>
+      <div class="rodape-notas">
+        <p>{t.rodape.ficcao}</p>
+        <p>{t.rodape.sensiveis}</p>
+        <p>{t.rodape.respeito}</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

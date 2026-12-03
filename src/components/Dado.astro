@@ -1,0 +1,9 @@
+---
+interface Props { face: 4 | 5; class?: string }
+const { face, class: classe } = Astro.props;
+const p = { 4: [[18,18],[46,18],[18,46],[46,46]], 5: [[18,18],[46,18],[32,32],[18,46],[46,46]] }[face];
+---
+<svg class:list={['dado', classe]} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+  <rect x="2" y="2" width="60" height="60" rx="9" />
+  {p.map(([x, y]) => <circle cx={x} cy={y} r="5.4" />)}
+</svg>

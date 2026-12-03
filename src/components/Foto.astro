@@ -1,0 +1,18 @@
+---
+interface Props {
+  nome: string; larguras: number[]; w: number; h: number; alt: string; sizes?: string;
+  mobile?: { nome: string; larguras: number[]; media: string; w: number; h: number };
+  prioridade?: boolean; class?: string; raiz?: string;
+}
+const { nome, larguras, w, h, alt, sizes = '100vw', mobile, prioridade = false, class: classe, raiz = '' } = Astro.props;
+const set = (n: string, l: number[], ext: string) => l.map((x) => `${raiz}img/${n}-${x}.${ext} ${x}w`).join(', ');
+---
+<picture class={classe}>
+  {mobile && ['avif', 'webp'].map((e) => (
+    <source media={mobile.media} type={`image/${e}`} srcset={set(mobile.nome, mobile.larguras, e)} sizes="100vw" width={mobile.w} height={mobile.h} />
+  ))}
+  <source type="image/avif" srcset={set(nome, larguras, 'avif')} sizes={sizes} />
+  <source type="image/webp" srcset={set(nome, larguras, 'webp')} sizes={sizes} />
+  <img src={`${raiz}img/${nome}-${larguras[0]}.webp`} width={w} height={h} alt={alt}
+    loading={prioridade ? 'eager' : 'lazy'} fetchpriority={prioridade ? 'high' : 'auto'} decoding="async" />
+</picture>
